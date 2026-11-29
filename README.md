@@ -971,22 +971,55 @@ This project implements sentiment analysis using:
 
 ### API Usage
 
+The Flask server (`app/backend/app.py`) exposes:
+
+| Endpoint | Method | Purpose |
+|----------|--------|---------|
+| `/` | GET | Serves the frontend (`app/frontend/index.html`) |
+| `/api/analyze` | POST | Word-by-word sentiment for a piece of text |
+| `/api/examples` | GET | Example sentences used by the UI |
+| `/api/health` | GET | Health check |
+
 ```python
-# POST /api/analyze
+# POST /api/analyze   (Content-Type: application/json)
 {
   "text": "I love this amazing movie!"
 }
 
-# Response
+# Response (200). Each entry in "words" corresponds to one
+# whitespace-separated, lower-cased token of the input.
 {
   "success": true,
+  "text": "I love this amazing movie!",
+  "words": [
+    {
+      "word": "love",
+      "sentiment": "Positive",          # Positive | Negative | Neutral
+      "tag": "T-POS",                   # T-POS | T-NEG | T-NEU | O
+      "confidence": 0.31,               # probability of the predicted tag
+      "probabilities": {"Positive": 0.31, "Negative": 0.24, "Neutral": 0.27}
+    },
+    ...
+  ],
   "overall": {
     "sentiment": "Positive",
-    "confidence": 0.92
-  },
-  "words": [...]
+    "confidence": 0.37,
+    "scores": {"Positive": 0.37, "Negative": 0.30, "Neutral": 0.33}
+  }
 }
 ```
+
+Malformed requests (body that is not a JSON object, a non-string `text`, or
+empty/whitespace-only `text`) return HTTP 400 with `{"error": "..."}`. The
+numbers above only illustrate the shape of the response.
+
+> **Note on the demo model:** the web app and `demo.py` use
+> `app/backend/sentiment_analyzer.py`, which builds a small hand-written
+> vocabulary and a freshly initialised (untrained) `SimpleMLP`; it does not load
+> `saved_models/` or any trained weights. Its predictions therefore demonstrate
+> the API, UI and MEMM tagging loop, not real sentiment accuracy. The trained
+> models and their evaluation are the scripts in `dmemm/` (see
+> [Results & Model Comparison](#results--model-comparison)).
 
 ## Screenshots
 
