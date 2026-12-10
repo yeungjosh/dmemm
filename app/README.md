@@ -114,13 +114,31 @@ Analyze sentiment of input text.
 }
 ```
 
+**Errors:** invalid input returns HTTP 400 with `{"error": "..."}` - the body
+must be a JSON object, and `text` must be a non-empty string. Unexpected
+failures return HTTP 500 with `{"success": false, "error": "..."}`.
+
 ### GET `/api/examples`
 
 Get example sentences for testing.
 
+```json
+{
+  "success": true,
+  "examples": [
+    { "text": "I love this amazing movie it was fantastic", "category": "Positive" },
+    ...
+  ]
+}
+```
+
 ### GET `/api/health`
 
 Health check endpoint.
+
+```json
+{ "success": true, "status": "healthy", "model": "Deep MEMM Sentiment Analyzer" }
+```
 
 ## Project Structure
 
@@ -136,6 +154,10 @@ dmemm/
 │   ├── mlp.py                     # Original MLP implementation
 │   ├── bilstm.py                  # BiLSTM MEMM implementation
 │   └── mlp-word2vec.py            # Word2Vec version
+├── tests/
+│   └── test_api.py                # API input-validation tests
+├── demo.py                        # Command-line demo (no server needed)
+├── run_demo.sh                    # Install deps and start the web app
 ├── requirements.txt
 └── README.md
 ```
@@ -149,7 +171,17 @@ cd app/backend
 python app.py
 ```
 
-The Flask app runs with hot-reload enabled for development.
+Debug mode (auto-reload and the interactive debugger) is off by default; enable
+it with `FLASK_DEBUG=true python app.py`.
+
+### Running the Tests
+
+From the repository root (requires `pytest`, which is not in `requirements.txt`):
+
+```bash
+pip install pytest
+python -m pytest tests -q
+```
 
 ### Customization
 
