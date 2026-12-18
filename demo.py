@@ -4,8 +4,12 @@ Quick demo of the sentiment analyzer
 Run this to test the backend without starting the web server
 """
 
+import os
 import sys
-sys.path.append('app/backend')
+
+# Resolve the backend path relative to this file so the demo works from any
+# working directory, not just the repo root.
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'app', 'backend'))
 
 from sentiment_analyzer import SentimentAnalyzer
 
