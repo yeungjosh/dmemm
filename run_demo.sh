@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Always run from the repository root, so the script works from any directory
+cd "$(dirname "${BASH_SOURCE[0]}")" || exit 1
+
 # Sentiment Flow Visualizer - Quick Start Script
 
 echo "======================================"
@@ -15,15 +18,15 @@ then
     exit 1
 fi
 
-# Check if pip is installed
-if ! command -v pip3 &> /dev/null
+# Check if pip is available for this Python
+if ! python3 -m pip --version &> /dev/null
 then
-    echo "Error: pip3 is not installed"
+    echo "Error: pip is not available for python3 (try: python3 -m ensurepip)"
     exit 1
 fi
 
 echo "Installing dependencies..."
-pip3 install -r requirements.txt
+python3 -m pip install -r requirements.txt
 
 echo ""
 echo "Starting Flask server..."
